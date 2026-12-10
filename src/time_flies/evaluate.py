@@ -3,9 +3,10 @@
 import numpy as np
 import pandas as pd
 
-from time_flies.config import CLEAN_DIR, METER_TYPES
+from time_flies.config import METER_TYPES
 from time_flies.faults import FAULTS, inject
 from time_flies.quality import run_checks
+from time_flies.selection import load_wide
 
 
 def score_meter(values: pd.Series, meter_type: str, rng: np.random.Generator) -> list[dict]:
@@ -35,8 +36,7 @@ def score_meter(values: pd.Series, meter_type: str, rng: np.random.Generator) ->
 def main(n_meters: int = 50, seed: int = 0) -> None:
     rng = np.random.default_rng(seed)
     for meter_type in METER_TYPES:
-        long = pd.read_parquet(CLEAN_DIR / f"{meter_type}.parquet")
-        wide = long.pivot(index="ts_local", columns="building_id", values="value")
+        wide = load_wide(meter_type)
         usable = wide.columns[(wide.isna().mean() < 0.1) & ((wide > 0).mean() > 0.2)]
         chosen = rng.choice(usable, size=min(n_meters, len(usable)), replace=False)
         rows = [row for b in chosen for row in score_meter(wide[b], meter_type, rng)]

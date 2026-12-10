@@ -30,4 +30,7 @@ Backtests use observed temperature as if it were a perfect weather forecast. Say
 
 ## M3: Presentation
 - [ ] Flask API and one page listing which buildings need attention and why.
+      `make report` builds the list as of the last day of data, looking at the 30 days before.
+      A building is listed for a leak alarm, or for a meter with at least 5% of hours flagged.
+      Drift is shown as experimental and never puts a building on the list.
 - [ ] README readable in two minutes: problem, diagram, results, one command to run.

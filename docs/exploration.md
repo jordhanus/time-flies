@@ -5,7 +5,7 @@ quality checks and gaps filled from the same hour in other weeks, for analysis o
 
 | meter | building | daily strength | weekly strength | ADF p | KPSS p | ADF p (diff 168) | KPSS p (diff 168) |
 |---|---|---|---|---|---|---|---|
-| electricity | Bull_office_Anne | 0.300 | 0.501 | 0.000 | 0.011 | 0.000 | 0.100 |
+| electricity | Bull_office_Anne | 0.533 | 0.736 | 0.298 | 0.010 | 0.000 | 0.100 |
 | electricity | Bear_education_Alfredo | 0.520 | 0.526 | 0.016 | 0.010 | 0.000 | 0.100 |
 | water | Bobcat_office_Justine | 0.763 | 0.686 | 0.549 | 0.010 | 0.000 | 0.100 |
 
@@ -16,7 +16,7 @@ quality checks and gaps filled from the same hour in other weeks, for analysis o
 - On the raw series KPSS rejects stationarity for all three. After differencing at lag 168, ADF
   rejects a unit root and KPSS no longer rejects. (KPSS p-values are only tabulated between 0.01
   and 0.10, so those are bounds.)
-- The water meter has the strongest daily and weekly pattern, as use stops at night.
+- The water meter has the strongest daily pattern, as use stops at night.
 
 **What it changed**
 - Both a daily and a weekly cycle matter, so models need both.
