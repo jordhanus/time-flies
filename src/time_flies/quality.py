@@ -33,6 +33,15 @@ def flatline(values: pd.Series, min_hours: int = 24, zero_is_normal: bool = Fals
     return flags
 
 
+def dropout(values: pd.Series, max_zero_share: float = 0.05) -> pd.Series:
+    """Zeros on a meter that is almost never zero, such as a building's electricity supply.
+
+    Short dropouts slip past both the flatline and the spike check.
+    """
+    zeros = values == 0
+    return zeros if zeros.mean() <= max_zero_share else zeros & False
+
+
 def daily_resolution(values: pd.Series) -> pd.Series:
     """All 24 hours of a day identical and non-zero.
 
@@ -67,5 +76,6 @@ def run_checks(values: pd.Series, meter_type: str) -> pd.DataFrame:
             "flatline": flatline(values, zero_is_normal=meter_type == "water"),
             "spike": spike(values),
             "daily_resolution": daily_resolution(values),
+            "dropout": dropout(values) if meter_type == "electricity" else values.isna() & False,
         }
     )

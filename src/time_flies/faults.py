@@ -9,6 +9,7 @@ FAULTS = {
     "negative": (3, "negative"),
     "flatline": (48, "flatline"),
     "spike": (1, "spike"),
+    "dropout": (3, "dropout"),
     "unit_error": (24, "spike"),
 }
 
@@ -35,6 +36,8 @@ def inject(values: pd.Series, rng: np.random.Generator) -> tuple[pd.Series, list
             window = pd.Series(typical, index=window.index)
         elif name == "spike":
             window = window + 20 * typical
+        elif name == "dropout":
+            window = window * 0
         elif name == "unit_error":  # e.g. a feed switching from kWh to Wh
             window = window * 1000
         corrupted.iloc[start:stop] = window

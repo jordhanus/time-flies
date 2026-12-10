@@ -14,6 +14,8 @@ def score_meter(values: pd.Series, meter_type: str, rng: np.random.Generator) ->
     after = run_checks(corrupted, meter_type)
     rows = []
     for name, start, stop in events:
+        if name == "dropout" and meter_type == "water":
+            continue  # zero water use is normal
         check = FAULTS[name][1]
         # Only score hours the fault really changed: 0 * 1000 is still 0, and NaN stays NaN.
         old, new = values.iloc[start:stop], corrupted.iloc[start:stop]

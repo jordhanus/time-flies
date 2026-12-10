@@ -8,6 +8,7 @@
 - [x] Download and ingest electricity and water into one long format; missing hours are explicit.
 - [x] Checks for missing, negative, flatline and spike values, flagging only.
 - [x] Fault injection that reports the share of changed hours caught and the background flag rate.
+- [x] Detect short electricity dropouts to zero (found during M2 exploration).
 - [x] Detect daily totals disguised as hourly data.
 - [x] Building metadata and weather ingested and joined.
 
