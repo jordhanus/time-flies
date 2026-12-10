@@ -17,7 +17,9 @@ def test_only_recent_bad_hours_count():
     old_gap.iloc[:200] = np.nan
     new_gap.iloc[-100:] = np.nan
     assert quality_reason(old_gap, "electricity") is None
-    assert "mostly missing" in quality_reason(new_gap, "electricity")["text"]
+    reason = quality_reason(new_gap, "electricity")
+    assert reason["check"] == "missing" and "mostly missing" in reason["text"]
+    assert len(reason["daily"]) == 30 and reason["daily"][-1] == 1.0
 
 
 def test_leaks_rank_above_larger_quality_problems():
@@ -34,7 +36,16 @@ def test_page_and_api_serve_the_report(tmp_path):
         "usage": "Office",
         "site_id": "A",
         "drift": "not checked",
-        "reasons": [{"kind": "leak", "text": "water: <night flow>", "share": 0.5}],
+        "reasons": [
+            {
+                "kind": "leak",
+                "check": "leak",
+                "meter": "water",
+                "text": "water: <night flow>",
+                "share": 0.5,
+                "daily": [0.0] * 29 + [1.0],
+            }
+        ],
     }
     path = tmp_path / "attention.json"
     report = {"as_of": "2017-12-31", "window_days": 30, "meters_checked": 1, "buildings": [row]}
@@ -45,6 +56,7 @@ def test_page_and_api_serve_the_report(tmp_path):
     page = client.get("/")
     assert page.status_code == 200 and "water: &lt;night flow&gt;" in page.text
     assert "Possible leaks come first" in page.text
+    assert 'title="31 Dec: 100%"' in page.text
     assert client.get("/api/buildings/A_office_B").json == row
     assert client.get("/api/buildings/nope").status_code == 404
     assert create_app(tmp_path / "absent.json").test_client().get("/").status_code == 503

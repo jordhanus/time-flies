@@ -25,12 +25,13 @@ def quality_reason(values: pd.Series, meter_type: str) -> dict | None:
     # A day of identical readings is also a flatline; name it by the more specific check.
     named = recent.assign(flatline=recent["flatline"] & ~recent["daily_resolution"])
     worst = named.mean().idxmax()
-    worst = "one value all day" if worst == "daily_resolution" else worst
     return {
         "kind": "quality",
+        "check": worst,
         "meter": meter_type,
         "share": share,
-        "text": f"{meter_type}: {share:.0%} of hours flagged, mostly {worst}",
+        "daily": recent.any(axis=1).resample("D").mean().round(2).tolist(),
+        "text": f"{meter_type}: {share:.0%} of hours flagged, mostly {worst.replace('_', ' ')}",
     }
 
 
@@ -41,8 +42,10 @@ def leak_reason(values: pd.Series) -> dict | None:
     first = alarms[alarms].index[0].date()
     return {
         "kind": "leak",
+        "check": "leak",
         "meter": "water",
         "share": float(alarms.mean()),
+        "daily": alarms.astype(float).tolist(),
         "text": f"water: night flow raised on {alarms.sum()} days, first on {first}",
     }
 

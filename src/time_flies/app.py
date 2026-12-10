@@ -1,11 +1,35 @@
 """Serve the attention list as a page and as JSON. Run `make report` first."""
 
 import json
+from collections import Counter
 from pathlib import Path
 
+import pandas as pd
 from flask import Flask, abort, render_template
 
 from time_flies.report import REPORT_PATH
+
+LABELS = {
+    "leak": "Possible leak",
+    "daily_resolution": "One value all day",
+    "missing": "Missing data",
+    "spike": "Spikes",
+    "flatline": "Stuck reading",
+    "dropout": "Dropouts to zero",
+    "negative": "Negative values",
+}
+
+
+def page_context(report: dict) -> dict:
+    """What the page shows beyond the report itself."""
+    counts = Counter(r["check"] for row in report["buildings"] for r in row["reasons"])
+    days = pd.date_range(end=report["as_of"], periods=report["window_days"])
+    return {
+        "report": report,
+        "labels": LABELS,
+        "counts": counts.most_common(),
+        "days": [f"{day.day} {day:%b}" for day in days],
+    }
 
 
 def create_app(report_path: Path = REPORT_PATH) -> Flask:
@@ -18,7 +42,7 @@ def create_app(report_path: Path = REPORT_PATH) -> Flask:
 
     @app.get("/")
     def page():
-        return render_template("index.html", report=report())
+        return render_template("index.html", **page_context(report()))
 
     @app.get("/api/buildings")
     def buildings():

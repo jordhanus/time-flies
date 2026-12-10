@@ -3,40 +3,83 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Buildings that need attention</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 62rem; padding: 0 1rem; }
-    table { border-collapse: collapse; width: 100%; }
-    th, td { text-align: left; vertical-align: top; padding: .4rem .6rem; border-bottom: 1px solid #ddd; }
-    .leak { font-weight: 600; }
-    .muted { color: #666; }
-  </style>
+  <title>time-flies: buildings that need attention</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
 </head>
 <body>
-  <h1>Buildings that need attention</h1>
-  <p>
-    {{ report.buildings | length }} buildings, from {{ report.meters_checked }} meters.
-    Looking at the {{ report.window_days }} days up to {{ report.as_of }}.
-    {% if report.possible_leaks %}
-    Possible leaks come first.
-    {% else %}
-    No possible water leaks in this period.
-    {% endif %}
-  </p>
-  <p class="muted">
+<main>
+  <header>
+    <h1>Buildings that need attention</h1>
+    <p class="muted">
+      The {{ report.window_days }} days up to {{ report.as_of }}.
+      {% if report.possible_leaks %}Possible leaks come first.{% else %}No possible water leaks in this period.{% endif %}
+    </p>
+  </header>
+
+  <section class="tiles">
+    <div class="card"><span class="muted">Meters checked</span><strong>{{ "{:,}".format(report.meters_checked) }}</strong></div>
+    <div class="card"><span class="muted">Buildings listed</span><strong>{{ report.buildings | length }}</strong></div>
+    <div class="card"><span class="muted">Possible leaks</span><strong>{{ report.possible_leaks }}</strong></div>
+  </section>
+
+  <section class="card">
+    <h2>Meters by main problem</h2>
+    <p class="muted">Select a bar to filter the list.</p>
+    {% for check, count in counts %}
+    <button class="bar" data-check="{{ check }}" aria-pressed="false">
+      <span>{{ labels[check] }}</span>
+      <span class="track"><i style="width: {{ 100 * count / counts[0][1] }}%"></i></span>
+      <span class="number">{{ count }}</span>
+    </button>
+    {% endfor %}
+  </section>
+
+  <section class="card">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Search building, site or use" aria-label="Search">
+      <span class="muted" id="shown">{{ report.buildings | length }} buildings</span>
+    </div>
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Building</th><th>Why, and which days<span class="legend"><i class="day l0"></i>fine <i class="day l1"></i><i class="day l2"></i><i class="day l3"></i>more hours flagged</span></th><th>Drift <em>experimental</em></th></tr>
+      </thead>
+      <tbody>
+      {% for row in report.buildings %}
+        <tr data-checks="{{ row.reasons | map(attribute='check') | join(' ') }}"
+            data-text="{{ (row.building_id ~ ' ' ~ row.site_id ~ ' ' ~ (row.usage or '')) | lower }}">
+          <td>
+            <a href="/api/buildings/{{ row.building_id | urlencode }}">{{ row.building_id }}</a>
+            <div class="muted">{{ row.usage or "Unknown use" }} · {{ row.site_id }}</div>
+          </td>
+          <td>
+            {% for r in row.reasons %}
+            <div class="reason">
+              <span class="chip {{ r.kind }}">{% if r.kind == "leak" %}⚠ {% endif %}{{ labels[r.check] }}</span>
+              {# the chip already names the problem, so quality rows only add meter and share #}
+              <span>{% if r.kind == "leak" %}{{ r.text }}{% else %}{{ r.meter | capitalize }}, {{ "{:.0%}".format(r.share) }} of hours flagged{% endif %}</span>
+              <span class="strip">
+                {%- for value in r.daily -%}
+                <i class="day l{{ 0 if value == 0 else 1 if value < 0.25 else 2 if value < 0.75 else 3 }}" title="{{ days[loop.index0] }}: {{ '{:.0%}'.format(value) }}"></i>
+                {%- endfor -%}
+              </span>
+            </div>
+            {% endfor %}
+          </td>
+          <td class="muted">{{ row.drift }}</td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    </div>
+  </section>
+
+  <footer class="muted">
     Drift is experimental: in testing it raised alarms on most meters without any injected change,
     so it does not put a building on this list.
-  </p>
-  <table>
-    <tr><th>Building</th><th>Use</th><th>Why</th><th class="muted">Drift (experimental)</th></tr>
-    {% for row in report.buildings %}
-    <tr>
-      <td><a href="/api/buildings/{{ row.building_id | urlencode }}">{{ row.building_id }}</a></td>
-      <td>{{ row.usage or "unknown" }}</td>
-      <td>{% for r in row.reasons %}<div class="{{ r.kind }}">{{ r.text }}</div>{% endfor %}</td>
-      <td class="muted">{{ row.drift }}</td>
-    </tr>
-    {% endfor %}
-  </table>
+    Data: Building Data Genome Project 2 (CC BY-SA 4.0).
+  </footer>
+</main>
+<script src="{{ url_for('static', filename='filter.js') }}"></script>
 </body>
 </html>

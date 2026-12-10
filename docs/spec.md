@@ -34,3 +34,5 @@ Backtests use observed temperature as if it were a perfect weather forecast. Say
       A building is listed for a leak alarm, or for a meter with at least 5% of hours flagged.
       Drift is shown as experimental and never puts a building on the list.
 - [x] README readable in two minutes: problem, diagram, results, one command to run.
+- [x] Easier page to scan: summary tiles, counts per problem that filter the list, search, and a
+      30-day strip per meter. Light and dark. No build step or external assets.
