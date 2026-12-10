@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>time-flies: {{ building_id }}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<main>
+  <header>
+    <p><a href="{{ url_for('page') }}">← All buildings</a></p>
+    <h1>{{ building_id }}</h1>
+    {% if row %}
+      <p class="muted">{{ row.usage or "Unknown use" }} · {{ row.site_id }}</p>
+      {% for r in row.reasons %}
+      <p>
+        <span class="chip {{ r.kind }}">{{ labels[r.check] }}</span>
+        {% if r.kind == "leak" %}{{ r.text }}{% else %}{{ r.meter | capitalize }}, {{ "{:.0%}".format(r.share) }} of hours flagged in the last 30 days{% endif %}
+      </p>
+      {% endfor %}
+    {% else %}
+      <p class="muted">Not on the attention list.</p>
+    {% endif %}
+  </header>
+
+  {% for meter, c in charts.items() %}
+  <section class="card">
+    <h2>{{ meter | capitalize }}, per day</h2>
+    <p class="muted">Line: average hourly reading. Shade: lowest to highest. Bottom strip: flagged hours (darker or brighter means more).</p>
+    <p class="readout" aria-live="polite">Hover over the chart for a day's values.</p>
+    <svg class="history" viewBox="0 0 1000 262" role="img" aria-label="{{ meter }} history">
+      {% for t in c.y_ticks %}
+      <line class="grid" x1="60" x2="1000" y1="{{ t.y }}" y2="{{ t.y }}"/>
+      <text x="52" y="{{ t.y + 4 }}" text-anchor="end">{{ t.label }}</text>
+      {% endfor %}
+      <path class="band" d="{{ c.band }}"/>
+      <path class="mean" d="{{ c.line }}"/>
+      {% for cell in c.cells %}<rect class="l{{ cell.level }}" x="{{ cell.x }}" y="226" width="{{ c.cell_width }}" height="12"/>{% endfor %}
+      {% for t in c.x_ticks %}<text x="{{ t.x }}" y="256">{{ t.label }}</text>{% endfor %}
+      <line class="cursor" x1="0" x2="0" y1="0" y2="238" visibility="hidden"/>
+    </svg>
+    <script type="application/json">{{ c.hover | tojson }}</script>
+  </section>
+  {% endfor %}
+</main>
+<script src="{{ url_for('static', filename='history.js') }}"></script>
+</body>
+</html>

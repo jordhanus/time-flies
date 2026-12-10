@@ -39,3 +39,5 @@ Backtests use observed temperature as if it were a perfect weather forecast. Say
 - [x] README readable in two minutes: problem, diagram, results, one command to run.
 - [x] Easier page to scan: summary tiles, counts per problem that filter the list, search, and a
       30-day strip per meter. Light and dark. No build step or external assets.
+- [x] A page per building: for each meter, daily mean and range over the full history, flagged
+      days marked underneath, values on hover.

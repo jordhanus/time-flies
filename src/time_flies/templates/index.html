@@ -50,7 +50,7 @@
         <tr data-checks="{{ row.reasons | map(attribute='check') | join(' ') }}"
             data-text="{{ (row.building_id ~ ' ' ~ row.site_id ~ ' ' ~ (row.usage or '')) | lower }}">
           <td>
-            <a href="/api/buildings/{{ row.building_id | urlencode }}">{{ row.building_id }}</a>
+            <a href="{{ url_for('detail', building_id=row.building_id) }}">{{ row.building_id }}</a>
             <div class="muted">{{ row.usage or "Unknown use" }} · {{ row.site_id }}</div>
           </td>
           <td>

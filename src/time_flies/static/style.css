@@ -50,3 +50,14 @@ tr[hidden] { display: none; }
 .l2 { background: var(--l2); }
 .l3 { background: var(--l3); }
 footer { font-size: .85rem; }
+
+.history { display: block; width: 100%; height: auto; touch-action: pan-y; }
+.history text { fill: var(--muted); font-size: 12px; }
+.history .grid { stroke: var(--line); }
+.history .band { fill: var(--accent); opacity: .22; }
+.history .mean { fill: none; stroke: var(--accent); stroke-width: 1.5; stroke-linejoin: round; }
+.history .cursor { stroke: var(--muted); }
+.history rect.l1 { fill: var(--l1); }
+.history rect.l2 { fill: var(--l2); }
+.history rect.l3 { fill: var(--l3); }
+.readout { font-variant-numeric: tabular-nums; min-height: 1.45em; }

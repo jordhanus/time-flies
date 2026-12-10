@@ -7,6 +7,7 @@ from pathlib import Path
 import pandas as pd
 from flask import Flask, abort, render_template
 
+from time_flies.history import building_charts
 from time_flies.report import REPORT_PATH
 
 LABELS = {
@@ -43,6 +44,16 @@ def create_app(report_path: Path = REPORT_PATH) -> Flask:
     @app.get("/")
     def page():
         return render_template("index.html", **page_context(report()))
+
+    @app.get("/buildings/<building_id>")
+    def detail(building_id: str):
+        charts = building_charts(building_id)
+        if not charts:
+            abort(404, "No meter data for this building.")
+        row = next((r for r in report()["buildings"] if r["building_id"] == building_id), None)
+        return render_template(
+            "building.html", building_id=building_id, row=row, charts=charts, labels=LABELS
+        )
 
     @app.get("/api/buildings")
     def buildings():
