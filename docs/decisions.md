@@ -21,3 +21,22 @@ the source does not say). The sensor is not necessarily broken, but hourly model
 ## Fault scores count only changed hours
 Multiplying a zero night reading by 1000 changes nothing, so it cannot be detected. A 1.0 score
 means these blunt faults are caught, not that the checks catch subtle ones.
+
+## Harmonic regression is fitted in two steps
+Least squares on the calendar, Fourier and degree terms, then an autoregression (lags 1, 2, 24,
+168) on the residuals. This is faster than estimating both jointly with ARIMA errors, and there is
+no moving-average part. It uses the last 52 weeks; gradient boosting uses all earlier data.
+
+## How the comparison is scored
+- 13 one-week forecasts per meter, one every four weeks through 2017.
+- Training data is cleaned by the checks, using the training slice only. Actuals are scored as
+  received, so faults in the test weeks count against every model.
+- The MASE scale is the seasonal-naive error on cleaned data before the first forecast.
+- Diebold-Mariano uses daily mean squared error with Newey-West variance (7 lags). The days are
+  not contiguous (one week in four), so a few lags span a break between folds.
+- The per-meter p < 0.05 counts are not corrected for testing 50 meters.
+- Meters are chosen as usable from both years, so eligibility (not training) sees the test year.
+
+## Memory limits shape the loading
+Comparing models first ran out of memory on an 8 GB machine. `load_wide` now builds the table
+meter by meter, workers receive only their own meter, and there are four of them.

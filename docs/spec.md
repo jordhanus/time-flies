@@ -18,9 +18,9 @@ Accuracy is reported as CV(RMSE), NMBE and MASE. Models only see data before the
 - [x] Exploration: MSTL decomposition (daily and weekly), ACF/PACF, ADF and KPSS tests, and
       seasonal strength, for a few contrasting buildings.
 - [x] Backtest harness: rolling origin, seasonal-naive baseline, metrics per building.
-- [ ] Dynamic harmonic regression: Fourier and calendar terms, heating and cooling degrees,
-      ARIMA errors.
-- [ ] Gradient boosting on lags, calendar and temperature; compared with the above across many
+- [x] Dynamic harmonic regression: Fourier and calendar terms, heating and cooling degrees,
+      autoregressive errors.
+- [x] Gradient boosting on lags, calendar and temperature; compared with the above across many
       buildings, with a Diebold-Mariano test on the differences.
 - [ ] Residual diagnostics, and conformal prediction intervals with measured coverage.
 - [ ] Drift and changepoint detection (CUSUM) on residuals, tested on an injected level shift.

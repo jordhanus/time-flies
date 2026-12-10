@@ -13,16 +13,25 @@ def join_weather(
     return out.merge(weather, on=["site_id", "ts_local"], how="left", validate="many_to_one")
 
 
-def load_series(meter_type: str, building_id: str) -> pd.DataFrame:
-    """One meter, indexed by local time, with temperature."""
+def load_many(meter_type: str, building_ids: list[str]) -> dict[str, pd.DataFrame]:
+    """Several meters from one read, each indexed by local time, with temperature."""
     readings = pd.read_parquet(
-        CLEAN_DIR / f"{meter_type}.parquet", filters=[("building_id", "==", building_id)]
+        CLEAN_DIR / f"{meter_type}.parquet", filters=[("building_id", "in", building_ids)]
     )
-    if readings.empty:
-        raise KeyError(f"no {meter_type} meter for {building_id}")
+    missing = set(building_ids) - set(readings["building_id"])
+    if missing:
+        raise KeyError(f"no {meter_type} meter for {sorted(missing)}")
     joined = join_weather(
         readings,
         pd.read_parquet(CLEAN_DIR / "buildings.parquet"),
         pd.read_parquet(CLEAN_DIR / "weather.parquet"),
     )
-    return joined.set_index("ts_local").sort_index()
+    return {
+        str(name): group.set_index("ts_local").sort_index()
+        for name, group in joined.groupby("building_id")
+    }
+
+
+def load_series(meter_type: str, building_id: str) -> pd.DataFrame:
+    """One meter, indexed by local time, with temperature."""
+    return load_many(meter_type, [building_id])[building_id]

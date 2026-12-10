@@ -7,8 +7,18 @@ from time_flies.quality import daily_resolution, flatline
 
 
 def load_wide(meter_type: str) -> pd.DataFrame:
-    long = pd.read_parquet(CLEAN_DIR / f"{meter_type}.parquet")
-    return long.pivot(index="ts_local", columns="building_id", values="value")
+    """One column per meter, in alphabetical order."""
+    long = pd.read_parquet(
+        CLEAN_DIR / f"{meter_type}.parquet",
+        columns=["building_id", "ts_local", "value"],
+        read_dictionary=["building_id"],  # far smaller than millions of repeated strings
+    )
+    # Built meter by meter: pivoting all of electricity at once peaked above 4 GB.
+    meters = {
+        str(name): group.set_index("ts_local")["value"]
+        for name, group in long.groupby("building_id", observed=True)
+    }
+    return pd.DataFrame({name: meters[name] for name in sorted(meters)})
 
 
 def usable_meters(wide: pd.DataFrame, meter_type: str) -> list[str]:

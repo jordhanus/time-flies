@@ -22,6 +22,8 @@ quality checks and gaps filled from the same hour in other weeks, for analysis o
 - Both a daily and a weekly cycle matter, so models need both.
 - The office series showed short drops to zero that no quality check caught. That led to the
   `dropout` check.
+- Quality changes conclusions: masking those dropouts raised the office meter's weekly strength
+  from 0.50 to 0.74, and ADF then no longer rejected a unit root (p = 0.30, was below 0.001).
 
 ## Office electricity
 ![MSTL decomposition](figures/mstl_electricity_Bull_office_Anne.png)
