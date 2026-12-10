@@ -9,15 +9,23 @@
 - [x] Checks for missing, negative, flatline and spike values, flagging only.
 - [x] Fault injection that reports the share of changed hours caught and the background flag rate.
 - [x] Detect daily totals disguised as hourly data.
-- [ ] Building metadata and weather ingested and joined.
+- [x] Building metadata and weather ingested and joined.
 
 ## M2: Time series analysis
-- [ ] Decomposition: daily and weekly seasonality and trend for a chosen building.
-- [ ] Forecasting: seasonal-naive, calendar and temperature regression, gradient boosting;
-      rolling-origin backtest; CV(RMSE) and NMBE per model across many buildings.
-- [ ] Residual diagnostics and prediction intervals with measured coverage.
-- [ ] Drift and changepoint detection on residuals, tested on an injected level shift.
+Accuracy is reported as CV(RMSE), NMBE and MASE. Models only see data before the forecast origin.
+
+- [ ] Exploration: MSTL decomposition (daily and weekly), ACF/PACF, ADF and KPSS tests, and
+      seasonal strength, for a few contrasting buildings.
+- [ ] Backtest harness: rolling origin, seasonal-naive baseline, metrics per building.
+- [ ] Dynamic harmonic regression: Fourier and calendar terms, heating and cooling degrees,
+      ARIMA errors.
+- [ ] Gradient boosting on lags, calendar and temperature; compared with the above across many
+      buildings, with a Diebold-Mariano test on the differences.
+- [ ] Residual diagnostics, and conformal prediction intervals with measured coverage.
+- [ ] Drift and changepoint detection (CUSUM) on residuals, tested on an injected level shift.
 - [ ] Water leak detection from minimum night flow, tested on an injected leak.
+
+Backtests use observed temperature as if it were a perfect weather forecast. Say so in results.
 
 ## M3: Presentation
 - [ ] Flask API and one page listing which buildings need attention and why.
