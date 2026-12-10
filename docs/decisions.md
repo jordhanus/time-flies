@@ -60,3 +60,9 @@ A leak adds flow at all hours, and is easiest to see when real demand is lowest.
 the lowest of the last seven nightly minima with the eight weeks before, so one busy night cannot
 trigger it. It only looks backwards. It finds new leaks, not ones present from the start, and a
 leak left running becomes the new normal after some weeks, so alarms need to be kept open.
+
+## The attention list is built ahead, then served
+`make report` writes one JSON file and Flask only reads it, so the page is instant and the
+analysis can be tested without a server. It is a snapshot as of the last day of data, not live
+monitoring. Leak alarms are only run on the water meters that pass the usability filter. The 5%
+threshold for listing a meter is a judgement call, not something measured.
