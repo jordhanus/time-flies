@@ -14,6 +14,7 @@ from time_flies.selection import load_wide, usable_meters
 REPORT_PATH = DATA_DIR / "results" / "attention.json"
 WINDOW_DAYS = 30
 MIN_FLAGGED = 0.05
+DEAD = 0.99  # nearly every hour flagged
 
 
 def quality_reason(values: pd.Series, meter_type: str) -> dict | None:
@@ -63,12 +64,16 @@ def drift_status(values: pd.Series, temperature: pd.Series) -> str:
 
 
 def rank(reasons_by_building: dict[str, list[dict]]) -> list[str]:
-    """Leaks first, then the largest share of bad hours."""
+    """Leaks first, then partly bad meters (worst first), then completely bad ones.
+
+    A dead meter is easy to spot; a half-broken one is easy to miss.
+    """
 
     def key(name: str):
         reasons = reasons_by_building[name]
         leaking = any(r["kind"] == "leak" for r in reasons)
-        return (not leaking, -max(r["share"] for r in reasons), name)
+        partly = [r["share"] for r in reasons if r["share"] < DEAD]
+        return (not leaking, not partly, -max(partly, default=0), name)
 
     return sorted(reasons_by_building, key=key)
 

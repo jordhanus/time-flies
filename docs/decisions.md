@@ -66,3 +66,7 @@ leak left running becomes the new normal after some weeks, so alarms need to be 
 analysis can be tested without a server. It is a snapshot as of the last day of data, not live
 monitoring. Leak alarms are only run on the water meters that pass the usability filter. The 5%
 threshold for listing a meter is a judgement call, not something measured.
+
+## Partly broken meters rank above dead ones
+A meter with nearly every hour flagged is obvious to anyone who opens it. A half-broken one still
+produces plausible totals, so it is listed first. This is a product judgement, not a measured one.

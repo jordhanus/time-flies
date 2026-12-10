@@ -13,6 +13,7 @@
     <p class="muted">
       The {{ report.window_days }} days up to {{ report.as_of }}.
       {% if report.possible_leaks %}Possible leaks come first.{% else %}No possible water leaks in this period.{% endif %}
+      Partly bad meters are listed before completely bad ones.
     </p>
   </header>
 

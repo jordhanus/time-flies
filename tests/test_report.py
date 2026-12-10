@@ -22,12 +22,14 @@ def test_only_recent_bad_hours_count():
     assert len(reason["daily"]) == 30 and reason["daily"][-1] == 1.0
 
 
-def test_leaks_rank_above_larger_quality_problems():
+def test_rank_is_leaks_then_partly_bad_then_dead():
     reasons = {
-        "bad_data": [{"kind": "quality", "share": 0.9}],
+        "dead": [{"kind": "quality", "share": 1.0}],
+        "slightly_bad": [{"kind": "quality", "share": 0.1}],
+        "mostly_bad": [{"kind": "quality", "share": 0.9}, {"kind": "quality", "share": 1.0}],
         "leaking": [{"kind": "leak", "share": 0.1}],
     }
-    assert rank(reasons) == ["leaking", "bad_data"]
+    assert rank(reasons) == ["leaking", "mostly_bad", "slightly_bad", "dead"]
 
 
 def test_page_and_api_serve_the_report(tmp_path):
