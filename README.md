@@ -27,7 +27,7 @@ Faults and leaks are injected, because the data has no labels.
 
 | Question | Answer |
 |---|---|
-| Are injected faults flagged? | 98 to 100% of changed hours, short dropouts 83%. The flatline check also flags 12% of untouched electricity hours |
+| Are injected faults flagged? | Gaps, negatives and stuck values 100% of changed hours, spikes 94%, unit errors 96%, short dropouts 83%. The flatline check also flags 12% of untouched electricity hours |
 | Week-ahead electricity forecast, median MASE (50 meters) | gradient boosting 0.82, harmonic regression 0.86, repeat last week 0.95 |
 | Clearly better than repeating last week? | Gradient boosting on 26 of 50 meters, worse on 1 |
 | 90% prediction intervals | cover 90%, but are about half the mean load wide |

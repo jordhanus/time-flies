@@ -10,6 +10,8 @@
 - [x] Fault injection that reports the share of changed hours caught and the background flag rate.
 - [x] Detect short electricity dropouts to zero (found during M2 exploration).
 - [x] Detect daily totals disguised as hourly data.
+- [x] Spike check ignores dead stretches (one value for a week or more) when working out what is
+      usual, so a meter that starts working again is not reported as spiking.
 - [x] Building metadata and weather ingested and joined.
 
 ## M2: Time series analysis

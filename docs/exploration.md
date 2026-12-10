@@ -7,7 +7,7 @@ quality checks and gaps filled from the same hour in other weeks, for analysis o
 |---|---|---|---|---|---|---|---|
 | electricity | Bull_office_Anne | 0.533 | 0.736 | 0.298 | 0.010 | 0.000 | 0.100 |
 | electricity | Bear_education_Alfredo | 0.520 | 0.526 | 0.016 | 0.010 | 0.000 | 0.100 |
-| water | Bobcat_office_Justine | 0.763 | 0.686 | 0.549 | 0.010 | 0.000 | 0.100 |
+| water | Bobcat_office_Justine | 0.759 | 0.681 | 0.528 | 0.010 | 0.000 | 0.100 |
 
 **Reading the table**
 - *Strength* runs from 0 (no seasonality) to 1 (Hyndman's measure on the MSTL components).

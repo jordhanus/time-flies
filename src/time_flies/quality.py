@@ -56,14 +56,18 @@ def spike(values: pd.Series, threshold: float = 8.0, weeks: int = 4) -> pd.Serie
     """Far from the median of the same hour-of-week in the surrounding weeks.
 
     The window is centred, so it uses future data: right for cleaning history, not for live alerts.
+    One value repeated for a week or more (zero or a tiny placeholder) is a dead meter, not a
+    guide to what is usual. Those hours are left out of the median, the spread and the flags.
     """
-    expected = values.groupby(np.arange(len(values)) % WEEK).transform(
+    dead = flatline(values, min_hours=WEEK)
+    live = values.mask(dead)
+    expected = live.groupby(np.arange(len(values)) % WEEK).transform(
         lambda s: s.rolling(2 * weeks + 1, center=True, min_periods=3).median()
     )
-    residual = values - expected
+    residual = live - expected
     mad = 1.4826 * (residual - residual.median()).abs().median()
     # Floor the spread: mostly-zero meters have a MAD of 0, which would flag every reading.
-    positive = values[values > 0]
+    positive = live[live > 0]
     floor = 0.25 * positive.median() if len(positive) else 1.0
     return residual.abs() > threshold * max(mad, floor)
 

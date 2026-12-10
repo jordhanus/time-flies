@@ -53,3 +53,11 @@ def test_ingest_makes_missing_hours_explicit():
     long = to_long(wide, "water")
     assert len(long) == 3
     assert long["value"].isna().sum() == 1
+
+
+def test_a_meter_that_starts_working_again_is_not_spiking():
+    values = daily_series()
+    values.iloc[: 15 * 168] = 0.0002  # stuck on a placeholder
+    values.iloc[-100] = 5000.0  # a real spike after the recovery must still be caught
+    flags = quality.spike(values)
+    assert flags[flags].index.tolist() == [values.index[-100]]

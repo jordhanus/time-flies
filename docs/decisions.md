@@ -70,3 +70,11 @@ threshold for listing a meter is a judgement call, not something measured.
 ## Partly broken meters rank above dead ones
 A meter with nearly every hour flagged is obvious to anyone who opens it. A half-broken one still
 produces plausible totals, so it is listed first. This is a product judgement, not a measured one.
+
+## Dead stretches do not define what is usual
+The spike check used to treat a meter stuck for months as the normal level, so real readings
+after a recovery looked like spikes. One value repeated for a week or more is now left out.
+The trade, on the injected faults for electricity: untouched hours flagged as spikes fell from
+0.65% to 0.28%, while injected spikes caught fell from 100% to 94% and unit errors from 98% to
+96%. The misses were faults placed inside dead stretches, where there is nothing to compare with,
+so a lone large value in the middle of a long dead period can now pass every check.
