@@ -4,7 +4,15 @@ version = "0.1.0"
 description = "Data quality and time series analysis for building energy and water meters"
 readme = "README.md"
 requires-python = ">=3.12"
-dependencies = ["numpy", "pandas", "pyarrow"]
+dependencies = [
+    "matplotlib>=3.11.2",
+    "numpy",
+    "pandas",
+    "pyarrow",
+    "scikit-learn>=1.10.0",
+    "scipy>=1.18.1",
+    "statsmodels>=0.15.0",
+]
 
 [dependency-groups]
 dev = ["pytest", "ruff"]
