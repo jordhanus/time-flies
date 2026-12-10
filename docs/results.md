@@ -15,3 +15,22 @@ The last two columns count meters where Diebold-Mariano gives p < 0.05.
 - On about half the meters, neither model is detectably better than repeating last week.
 - Both models were given observed temperature, as if the weather forecast were perfect, so real
   accuracy would likely be worse.
+
+## Residual diagnostics
+Produced by `make diagnose`, same 50 meters. One-step residuals of the harmonic regression,
+fitted on data before 2017: median autocorrelation 0.014 at lag 1, 0.094 at lag 24 and 0.121 at
+lag 168. Ljung-Box over 168 lags rejects white noise on 50 of 50 meters. The model leaves daily
+and weekly structure unexplained.
+
+## 90% prediction intervals
+Split conformal intervals around gradient boosting. Medians across meters.
+
+| calibration | coverage | 00-06h | 09-17h | width / mean load |
+|---|---|---|---|---|
+| all hours together | 0.901 | 0.944 | 0.860 | 0.490 |
+| per hour of day | 0.902 | 0.893 | 0.909 | 0.516 |
+
+- One quantile for all hours reaches 90% on average by being too wide at night and too narrow in
+  working hours. Calibrating per hour fixes that for slightly wider intervals.
+- Coverage still differs between meters: 0.844 to 0.961 (10th to 90th percentile, per hour).
+- The intervals are wide: about half the mean load from top to bottom.

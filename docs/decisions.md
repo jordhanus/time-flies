@@ -40,3 +40,9 @@ no moving-average part. It uses the last 52 weeks; gradient boosting uses all ea
 ## Memory limits shape the loading
 Comparing models first ran out of memory on an 8 GB machine. `load_wide` now builds the table
 meter by meter, workers receive only their own meter, and there are four of them.
+
+## Split conformal intervals, calibrated on past folds
+Each week's interval uses absolute errors from earlier weeks of the same meter, so there is no
+look-ahead and no normality assumption. The coverage guarantee of conformal prediction assumes
+exchangeable errors, which time series do not give, so coverage is measured rather than assumed.
+The first four folds only calibrate. Adaptive conformal methods would be the next step.

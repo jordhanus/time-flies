@@ -1,4 +1,4 @@
-.PHONY: check data evaluate explore compare
+.PHONY: check data evaluate explore compare diagnose
 
 check:
 	uv run ruff check .
@@ -14,6 +14,9 @@ evaluate:
 
 compare:
 	uv run python -m time_flies.compare
+
+diagnose:
+	uv run python -m time_flies.diagnose
 
 explore:
 	uv run python -m time_flies.explore

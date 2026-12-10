@@ -49,21 +49,25 @@ def harmonic_design(frame: pd.DataFrame, harmonics: int = 6) -> np.ndarray:
     )
 
 
-def harmonic_regression(
-    history: pd.DataFrame, future: pd.DataFrame, window: int = 52 * WEEK
-) -> np.ndarray:
-    """Dynamic harmonic regression: least squares on the design, autoregressive errors.
+def fit_harmonic(history: pd.DataFrame, window: int = 52 * WEEK):
+    """Least squares on the design, then an autoregression on its residuals.
 
-    Fitted in two steps (regression, then AR on its residuals), a fast approximation to
-    estimating both jointly.
+    Fitted in two steps, a fast approximation to estimating both jointly. Returns the
+    regression coefficients and the fitted autoregression.
     """
     history = history.iloc[-window:]
-    values = fill_weekly(history["value"])
+    values = fill_weekly(history["value"]).to_numpy()
     design = harmonic_design(history)
-    beta = np.linalg.lstsq(design, values.to_numpy(), rcond=None)[0]
-    residual = values.to_numpy() - design @ beta
-    errors = AutoReg(residual, lags=[1, 2, 24, 168], trend="n").fit()
-    correction = errors.predict(start=len(residual), end=len(residual) + len(future) - 1)
+    beta = np.linalg.lstsq(design, values, rcond=None)[0]
+    errors = AutoReg(values - design @ beta, lags=[1, 2, 24, 168], trend="n").fit()
+    return beta, errors
+
+
+def harmonic_regression(history: pd.DataFrame, future: pd.DataFrame) -> np.ndarray:
+    """Dynamic harmonic regression: calendar, Fourier and degree terms with AR errors."""
+    beta, errors = fit_harmonic(history)
+    end = errors.model.endog.shape[0]
+    correction = errors.predict(start=end, end=end + len(future) - 1)
     return np.clip(harmonic_design(future) @ beta + correction, 0, None)
 
 
