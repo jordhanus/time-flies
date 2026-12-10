@@ -46,3 +46,11 @@ Each week's interval uses absolute errors from earlier weeks of the same meter, 
 look-ahead and no normality assumption. The coverage guarantee of conformal prediction assumes
 exchangeable errors, which time series do not give, so coverage is measured rather than assumed.
 The first four folds only calibrate. Adaptive conformal methods would be the next step.
+
+## Drift is measured against a frozen baseline
+The forecasting models use recent values, so they would learn a shift and hide it. The monitor
+instead uses the regression part of the harmonic model, fitted once on 2016. CUSUM (slack 0.5)
+runs on daily mean residuals, and its threshold comes from a 28-day block bootstrap of the 2016
+residuals, which keeps autocorrelation that a textbook table would ignore. Monitored readings are
+not cleaned. Settings were not tuned after seeing the results. Likely next steps: set the
+threshold from out-of-sample errors (needs more history) and re-baseline after confirmed changes.

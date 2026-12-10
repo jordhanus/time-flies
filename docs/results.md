@@ -34,3 +34,23 @@ Split conformal intervals around gradient boosting. Medians across meters.
   working hours. Calibrating per hour fixes that for slightly wider intervals.
 - Coverage still differs between meters: 0.844 to 0.961 (10th to 90th percentile, per hour).
 - The intervals are wide: about half the mean load from top to bottom.
+
+## Level-shift detection (CUSUM)
+Produced by `make drift`, same 50 meters. Baseline fitted on 2016, monitored through 2017.
+
+- **With nothing injected, 40 of 50 meters alarm during 2017** (23 before July), although the
+  threshold was set for a 5% chance per year of unchanged data.
+- Daily errors in January to June 2017 are 1.19 times the 2016 spread on the median meter, so
+  the in-sample threshold is too low. Real changes in building use are probably part of it too;
+  without labels the two cannot be separated.
+
+Shifts injected on 1 July, judged on the 27 meters still quiet by then, within 60 days:
+
+| injected shift | meters alarming | median delay (days) |
+|---|---|---|
+| none | 9 | - |
+| +5% | 8 | 28 |
+| +15% | 12 | 28 |
+| +30% | 19 | 16 |
+
+As it stands this is not usable for alerting: only the 30% shift stands well clear of no shift.
