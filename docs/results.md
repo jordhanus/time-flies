@@ -54,3 +54,19 @@ Shifts injected on 1 July, judged on the 27 meters still quiet by then, within 6
 | +30% | 19 | 16 |
 
 As it stands this is not usable for alerting: only the 30% shift stands well clear of no shift.
+
+## Water leak detection
+Produced by `make leak`: 103 usable water meters. A constant leak is added from a random day in
+2017 (seed 0) and counted if an alarm follows within 30 days.
+
+| leak, share of mean flow | meters alarming | median delay (days) |
+|---|---|---|
+| none | 0 of 103 | - |
+| 10% | 41 of 103 | 6 |
+| 25% | 77 of 103 | 6 |
+| 50% | 87 of 103 | 6 |
+
+- Without injection, 2017 gives 0.25 alarm episodes per meter; 19 meters have at least one. These
+  are false alarms or real rises, and there are no labels to tell which.
+- A delay of 6 days is the fastest possible, because seven raised nights are required.
+- 16 meters miss even the 50% leak.

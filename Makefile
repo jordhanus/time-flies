@@ -1,4 +1,4 @@
-.PHONY: check data evaluate explore compare diagnose drift
+.PHONY: check data evaluate explore compare diagnose drift leak
 
 check:
 	uv run ruff check .
@@ -20,6 +20,9 @@ diagnose:
 
 drift:
 	uv run python -m time_flies.evaluate_drift
+
+leak:
+	uv run python -m time_flies.evaluate_leak
 
 explore:
 	uv run python -m time_flies.explore

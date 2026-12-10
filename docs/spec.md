@@ -24,7 +24,7 @@ Accuracy is reported as CV(RMSE), NMBE and MASE. Models only see data before the
       buildings, with a Diebold-Mariano test on the differences.
 - [x] Residual diagnostics, and conformal prediction intervals with measured coverage.
 - [x] Drift and changepoint detection (CUSUM) on residuals, tested on an injected level shift.
-- [ ] Water leak detection from minimum night flow, tested on an injected leak.
+- [x] Water leak detection from minimum night flow, tested on an injected leak.
 
 Backtests use observed temperature as if it were a perfect weather forecast. Say so in results.
 

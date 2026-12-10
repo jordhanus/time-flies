@@ -54,3 +54,9 @@ runs on daily mean residuals, and its threshold comes from a 28-day block bootst
 residuals, which keeps autocorrelation that a textbook table would ignore. Monitored readings are
 not cleaned. Settings were not tuned after seeing the results. Likely next steps: set the
 threshold from out-of-sample errors (needs more history) and re-baseline after confirmed changes.
+
+## Leak alarms use a rule, not a forecast
+A leak adds flow at all hours, and is easiest to see when real demand is lowest. The rule compares
+the lowest of the last seven nightly minima with the eight weeks before, so one busy night cannot
+trigger it. It only looks backwards. It finds new leaks, not ones present from the start, and a
+leak left running becomes the new normal after some weeks, so alarms need to be kept open.
