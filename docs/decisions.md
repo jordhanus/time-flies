@@ -78,3 +78,9 @@ The trade, on the injected faults for electricity: untouched hours flagged as sp
 0.65% to 0.28%, while injected spikes caught fell from 100% to 94% and unit errors from 98% to
 96%. The misses were faults placed inside dead stretches, where there is nothing to compare with,
 so a lone large value in the middle of a long dead period can now pass every check.
+
+## The public demo is a static snapshot
+GitHub Pages only serves files, so `make site` asks the Flask app for its own pages and saves them:
+one set of templates, and no server to look after. Only a few buildings and the report's 30 days
+are exported. The data ends in 2017, so a live server would show the same thing. The workflow
+downloads the data and rebuilds on each push to `main`, so the data stays out of the repository.

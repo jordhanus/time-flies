@@ -24,12 +24,16 @@
     {% endif %}
   </header>
 
+  {% if config.SNAPSHOT %}
+  <p class="muted">Static snapshot: hourly readings are available from {{ config.SNAPSHOT.first_day }} only.</p>
+  {% endif %}
+
   {% for meter, c in charts.items() %}
   <section class="card">
     <h2>{{ meter | capitalize }}, per day</h2>
     <p class="muted">Line: average hourly reading. Shade: lowest to highest. Bottom strip: flagged hours (darker or brighter means more).</p>
     <p class="readout" aria-live="polite">Hover for a day's values, click for its hours.</p>
-    <p><label class="muted">Or pick a date <input type="date" class="pick" min="{{ c.start }}" max="{{ c.end }}"></label></p>
+    <p><label class="muted">Or pick a date <input type="date" class="pick" min="{{ config.SNAPSHOT.first_day if config.SNAPSHOT else c.start }}" max="{{ c.end }}"></label></p>
     <svg class="history" data-meter="{{ meter }}" data-start="{{ c.start }}" viewBox="0 0 1000 262" role="img" aria-label="{{ meter }} history">
       {% for t in c.y_ticks %}
       <line class="grid" x1="60" x2="1000" y1="{{ t.y }}" y2="{{ t.y }}"/>
@@ -42,10 +46,15 @@
       <line class="cursor" x1="0" x2="0" y1="0" y2="238" visibility="hidden"/>
     </svg>
     <script type="application/json">{{ c.hover | tojson }}</script>
-    <div class="day-detail" aria-live="polite"></div>
+    <div class="day-detail" aria-live="polite"
+         data-missing="{% if config.SNAPSHOT %}This snapshot has hourly readings from {{ config.SNAPSHOT.first_day }} only.{% else %}No data for that day.{% endif %}"></div>
   </section>
   {% endfor %}
   {% include "methods.html" %}
+  <footer class="muted">
+    Data: <a href="https://github.com/buds-lab/building-data-genome-project-2">Building Data Genome
+    Project 2</a> (CC BY-SA 4.0).
+  </footer>
 </main>
 <script src="{{ url_for('static', filename='history.js') }}"></script>
 </body>

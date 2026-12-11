@@ -44,3 +44,7 @@ Backtests use observed temperature as if it were a perfect weather forecast. Say
 - [x] Click a day for its hourly readings, what the spike check considered usual, which checks
       fired, and for water the night-flow test. Methods are explained on the page. The numbers
       shown come from the same functions that raise the flags.
+- [x] Static snapshot of the pages on GitHub Pages, so visitors need no install. `make site` renders
+      the app's own pages: the full list, building pages for the first two of each main problem,
+      and hourly views for the 30 days of the report. Nothing links to a page that was not
+      exported, the pages say they are a snapshot and credit the data, and no data is committed.

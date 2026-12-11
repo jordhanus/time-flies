@@ -4,6 +4,11 @@ Building meter data is messy: gaps, stuck sensors, spikes, dropouts to zero. Thi
 of hourly electricity and water readings into a list of buildings that need attention, and
 measures how far each method can be trusted.
 
+**[Try the demo](https://jordhanus.github.io/time-flies/)**, no install needed. It is a static
+snapshot: ten buildings can be opened, with hourly readings for the last 30 days of data.
+
+[![The list of buildings that need attention](docs/figures/dashboard.png)](https://jordhanus.github.io/time-flies/)
+
 ```mermaid
 flowchart LR
   A[Meter, weather and<br>building CSVs] --> B[Parquet<br>one row per hour]

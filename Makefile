@@ -1,4 +1,4 @@
-.PHONY: check data evaluate explore compare diagnose drift leak report serve demo
+.PHONY: check data evaluate explore compare diagnose drift leak report serve demo site
 
 check:
 	uv run ruff check .
@@ -34,3 +34,6 @@ serve:
 	uv run python -m time_flies.app
 
 demo: data report serve
+
+site:
+	uv run python -m time_flies.export

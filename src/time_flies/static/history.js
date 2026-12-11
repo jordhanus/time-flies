@@ -16,9 +16,11 @@ for (const svg of document.querySelectorAll("svg.history")) {
   }
 
   async function show(date) {
-    const response = await fetch(`${location.pathname}/${svg.dataset.meter}/${date}`);
+    // a static host serves the page with a trailing slash, Flask without
+    const page = location.pathname.replace(/\/$/, "");
+    const response = await fetch(`${page}/${svg.dataset.meter}/${date}`);
     if (!response.ok) {
-      detail.textContent = "No data for that day.";
+      detail.textContent = detail.dataset.missing;
       return;
     }
     detail.innerHTML = await response.text();

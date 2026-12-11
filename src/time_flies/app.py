@@ -48,6 +48,7 @@ class DateConverter(BaseConverter):
 def create_app(report_path: Path = REPORT_PATH) -> Flask:
     app = Flask(__name__)
     app.url_map.converters["date"] = DateConverter
+    app.config["SNAPSHOT"] = None  # set by export.py
 
     def report() -> dict:
         if not report_path.exists():
