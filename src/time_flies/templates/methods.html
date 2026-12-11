@@ -1,0 +1,40 @@
+<details class="card">
+  <summary><strong>How this is calculated</strong></summary>
+
+  <h2>Quality checks</h2>
+  <p>Each hour is tested; a flag never changes the reading.</p>
+  <dl>
+    <dt>Missing data</dt><dd>No reading for that hour.</dd>
+    <dt>Negative values</dt><dd>The reading is below zero.</dd>
+    <dt>Stuck reading</dt><dd>The same value for 24 hours or more. Zeros do not count for water.</dd>
+    <dt>One value all day</dt><dd>All 24 hours identical and not zero, as when a daily total is spread over the hours.</dd>
+    <dt>Dropouts to zero</dt><dd>Electricity only: a zero on a meter that is zero in at most 5% of its hours.</dd>
+    <dt>Spikes</dt><dd>
+      Usual is the median of the same hour of the week, up to four weeks either side. The allowed
+      gap is 8 times the meter's typical deviation from usual (1.4826 × median absolute deviation),
+      and at least 2 times its median positive reading. Values repeated for a week or more are left
+      out. This uses later weeks too, so it suits looking back, not live alarms.
+    </dd>
+  </dl>
+
+  <h2>Possible leaks (water)</h2>
+  <p>
+    A leak raises the floor under every night. Take the lowest reading from 00:00 to 06:00 each
+    night. Alarm when all of the last seven are above the 90th percentile of the eight weeks before
+    them, plus 10% of the mean flow in those weeks. Only past data is used. An alarm is a reason to
+    look, not proof of a leak.
+  </p>
+
+  <h2>Drift (experimental)</h2>
+  <p>
+    A model of calendar and temperature is fitted on the first year. A running sum (CUSUM) of daily
+    differences from it raises an alarm past a threshold set on that year. In testing it alarmed on
+    40 of 50 meters with nothing injected, so treat it with care.
+  </p>
+
+  <h2>The list</h2>
+  <p>
+    A building is listed for a leak alarm, or for a meter with at least 5% of hours flagged, in the
+    last 30 days of data.
+  </p>
+</details>

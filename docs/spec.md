@@ -41,3 +41,6 @@ Backtests use observed temperature as if it were a perfect weather forecast. Say
       30-day strip per meter. Light and dark. No build step or external assets.
 - [x] A page per building: for each meter, daily mean and range over the full history, flagged
       days marked underneath, values on hover.
+- [x] Click a day for its hourly readings, what the spike check considered usual, which checks
+      fired, and for water the night-flow test. Methods are explained on the page. The numbers
+      shown come from the same functions that raise the flags.

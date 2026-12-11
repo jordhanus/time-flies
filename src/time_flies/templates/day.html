@@ -1,0 +1,55 @@
+<hr>
+<div class="toolbar">
+  <h2>{{ day.title }}</h2>
+  <span>
+    <button type="button" data-day="{{ day.previous }}">← Previous day</button>
+    <button type="button" data-day="{{ day.next }}">Next day →</button>
+  </span>
+</div>
+
+{% if day.fired %}
+<ul>
+  {% for check, hours in day.fired.items() %}
+  <li><span class="chip">{{ labels[check] }}</span> {{ hours }} of {{ day.rows | length }} hours</li>
+  {% endfor %}
+</ul>
+{% else %}
+<p>No check flagged this day.</p>
+{% endif %}
+
+<p class="muted">
+  Solid line: reading. Dashed: usual for that hour of the week. Shade: within {{ day.limit }} of usual,
+  outside it counts as a spike. <span class="dot flagged"></span> hour flagged by any check.
+</p>
+<svg class="history" viewBox="0 0 1000 245" role="img" aria-label="hourly readings">
+  {% for t in day.y_ticks %}
+  <line class="grid" x1="60" x2="1000" y1="{{ t.y }}" y2="{{ t.y }}"/>
+  <text x="52" y="{{ t.y + 4 }}" text-anchor="end">{{ t.label }}</text>
+  {% endfor %}
+  <path class="band" d="{{ day.band }}"/>
+  <path class="usual" d="{{ day.usual_line }}"/>
+  <path class="mean" d="{{ day.line }}"/>
+  {% for p in day.points %}<circle class="dot{% if p.flagged %} flagged{% endif %}" cx="{{ p.x }}" cy="{{ p.y }}" r="4"/>{% endfor %}
+  {% for t in day.x_ticks %}<text x="{{ t.x }}" y="240" text-anchor="middle">{{ t.label }}</text>{% endfor %}
+</svg>
+
+{% if day.night %}
+<p>
+  <strong>Night-flow leak test:</strong> lowest reading from 00:00 to 06:00 was {{ day.night.night_minimum }}.
+  The lowest of the last seven nights was {{ day.night.floor }}; an alarm needs it above {{ day.night.level }}.
+  {% if day.night.alarm %}<span class="chip leak">⚠ Alarm</span>{% else %}No alarm.{% endif %}
+</p>
+{% endif %}
+
+<details>
+  <summary>All hours as a table</summary>
+  <div class="scroll">
+  <table>
+    <tr><th>Hour</th><th>Reading</th><th>Usual</th><th>Flagged by</th></tr>
+    {% for r in day.rows %}
+    <tr><td>{{ r.hour }}</td><td>{{ r.reading }}</td><td>{{ r.usual }}</td>
+      <td>{% for c in r.checks %}{{ labels[c] }}{% if not loop.last %}, {% endif %}{% endfor %}</td></tr>
+    {% endfor %}
+  </table>
+  </div>
+</details>

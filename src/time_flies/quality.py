@@ -52,12 +52,15 @@ def daily_resolution(values: pd.Series) -> pd.Series:
     return flat_day & (values != 0)
 
 
-def spike(values: pd.Series, threshold: float = 8.0, weeks: int = 4) -> pd.Series:
-    """Far from the median of the same hour-of-week in the surrounding weeks.
+def spike_reference(
+    values: pd.Series, threshold: float = 8.0, weeks: int = 4
+) -> tuple[pd.Series, pd.Series, float]:
+    """What the spike check compares against: readings it judges, usual level and allowed gap.
 
-    The window is centred, so it uses future data: right for cleaning history, not for live alerts.
-    One value repeated for a week or more (zero or a tiny placeholder) is a dead meter, not a
-    guide to what is usual. Those hours are left out of the median, the spread and the flags.
+    Usual is the median of the same hour-of-week in the surrounding weeks. The window is centred,
+    so it uses future data: right for cleaning history, not for live alerts. One value repeated
+    for a week or more (zero or a tiny placeholder) is a dead meter, not a guide to what is usual,
+    so those hours are NaN in the readings judged.
     """
     dead = flatline(values, min_hours=WEEK)
     live = values.mask(dead)
@@ -69,7 +72,13 @@ def spike(values: pd.Series, threshold: float = 8.0, weeks: int = 4) -> pd.Serie
     # Floor the spread: mostly-zero meters have a MAD of 0, which would flag every reading.
     positive = live[live > 0]
     floor = 0.25 * positive.median() if len(positive) else 1.0
-    return residual.abs() > threshold * max(mad, floor)
+    return live, expected, threshold * max(mad, floor)
+
+
+def spike(values: pd.Series) -> pd.Series:
+    """Far from what is usual for that hour of the week."""
+    live, expected, limit = spike_reference(values)
+    return (live - expected).abs() > limit
 
 
 def run_checks(values: pd.Series, meter_type: str) -> pd.DataFrame:

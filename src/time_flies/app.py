@@ -6,8 +6,10 @@ from pathlib import Path
 
 import pandas as pd
 from flask import Flask, abort, render_template
+from werkzeug.routing import BaseConverter, ValidationError
 
-from time_flies.history import building_charts
+from time_flies.config import METER_TYPES
+from time_flies.history import building_charts, day_detail, load_values
 from time_flies.report import REPORT_PATH
 
 LABELS = {
@@ -33,8 +35,19 @@ def page_context(report: dict) -> dict:
     }
 
 
+class DateConverter(BaseConverter):
+    regex = r"20\d\d-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])"
+
+    def to_python(self, value: str) -> pd.Timestamp:
+        try:
+            return pd.Timestamp(value)
+        except ValueError:  # 31 February and the like
+            raise ValidationError from None
+
+
 def create_app(report_path: Path = REPORT_PATH) -> Flask:
     app = Flask(__name__)
+    app.url_map.converters["date"] = DateConverter
 
     def report() -> dict:
         if not report_path.exists():
@@ -54,6 +67,14 @@ def create_app(report_path: Path = REPORT_PATH) -> Flask:
         return render_template(
             "building.html", building_id=building_id, row=row, charts=charts, labels=LABELS
         )
+
+    @app.get("/buildings/<building_id>/<meter_type>/<date:day>")
+    def day_view(building_id: str, meter_type: str, day: pd.Timestamp):
+        values = load_values(building_id, meter_type) if meter_type in METER_TYPES else None
+        detail = None if values is None else day_detail(values, meter_type, day)
+        if detail is None:
+            abort(404, "No data for that day.")
+        return render_template("day.html", meter=meter_type, day=detail, labels=LABELS)
 
     @app.get("/api/buildings")
     def buildings():

@@ -61,3 +61,17 @@ footer { font-size: .85rem; }
 .history rect.l2 { fill: var(--l2); }
 .history rect.l3 { fill: var(--l3); }
 .readout { font-variant-numeric: tabular-nums; min-height: 1.45em; }
+
+.history[data-meter] { cursor: pointer; }
+.history .usual { fill: none; stroke: var(--muted); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.history .dot { fill: var(--accent); stroke: var(--surface); stroke-width: 2; }
+.history .dot.flagged { fill: var(--critical); }
+span.dot.flagged { display: inline-block; width: 9px; height: 9px; border-radius: 50%; background: var(--critical); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 1rem 0; }
+.day-detail ul { list-style: none; padding: 0; }
+button[data-day] { font: inherit; color: inherit; background: var(--page); border: 1px solid var(--line); border-radius: 8px; padding: .25rem .7rem; cursor: pointer; }
+input[type="date"] { width: auto; }
+summary { cursor: pointer; }
+dt { font-weight: 600; margin-top: .5rem; }
+dd { margin: 0; color: var(--muted); }
+details h2 { margin-top: 1rem; }

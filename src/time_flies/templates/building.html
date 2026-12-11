@@ -28,8 +28,9 @@
   <section class="card">
     <h2>{{ meter | capitalize }}, per day</h2>
     <p class="muted">Line: average hourly reading. Shade: lowest to highest. Bottom strip: flagged hours (darker or brighter means more).</p>
-    <p class="readout" aria-live="polite">Hover over the chart for a day's values.</p>
-    <svg class="history" viewBox="0 0 1000 262" role="img" aria-label="{{ meter }} history">
+    <p class="readout" aria-live="polite">Hover for a day's values, click for its hours.</p>
+    <p><label class="muted">Or pick a date <input type="date" class="pick" min="{{ c.start }}" max="{{ c.end }}"></label></p>
+    <svg class="history" data-meter="{{ meter }}" data-start="{{ c.start }}" viewBox="0 0 1000 262" role="img" aria-label="{{ meter }} history">
       {% for t in c.y_ticks %}
       <line class="grid" x1="60" x2="1000" y1="{{ t.y }}" y2="{{ t.y }}"/>
       <text x="52" y="{{ t.y + 4 }}" text-anchor="end">{{ t.label }}</text>
@@ -41,8 +42,10 @@
       <line class="cursor" x1="0" x2="0" y1="0" y2="238" visibility="hidden"/>
     </svg>
     <script type="application/json">{{ c.hover | tojson }}</script>
+    <div class="day-detail" aria-live="polite"></div>
   </section>
   {% endfor %}
+  {% include "methods.html" %}
 </main>
 <script src="{{ url_for('static', filename='history.js') }}"></script>
 </body>
